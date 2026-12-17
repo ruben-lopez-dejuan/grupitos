@@ -112,7 +112,7 @@ export function GroupWorkspace({ competitionId, userName, offline = false, simul
   /** Remounts the review (and resets its undo history) only when a new proposal is generated. */
   const [proposalVersion, setProposalVersion] = useState(0);
   /** Groups tab: rounds already held, rounds that can be generated, rounds whose competitors are not known yet. */
-  const [roundTab, setRoundTab] = useState<"past" | "ready" | "pending">("ready");
+  const [roundTab, setRoundTab] = useState<"past" | "generated" | "ready" | "pending">("ready");
   const [tab, setTab] = useState<Tab>("zone");
   const [showMoreOptions, setShowMoreOptions] = useState(false);
   const [showPhotos, setShowPhotos] = useState(false);
@@ -579,12 +579,14 @@ export function GroupWorkspace({ competitionId, userName, offline = false, simul
   const activeRounds = rounds.filter(round => round.enabled);
   // Rounds already held keep their assignments: they are neither suggested nor regenerated.
   const pastRoundIds = new Set(rounds.filter(round => roundHasResults(competition, round.id)).map(round => round.id));
+  const generatedRoundIds = new Set(proposal.map(item => item.roundId));
+  // Rounds that can be generated split in two: already in the proposal, and still to generate.
   const roundsByTab = {
     past: rounds.filter(round => pastRoundIds.has(round.id)),
-    ready: rounds.filter(round => !pastRoundIds.has(round.id) && round.competitorsKnown),
+    generated: rounds.filter(round => !pastRoundIds.has(round.id) && round.competitorsKnown && generatedRoundIds.has(round.id)),
+    ready: rounds.filter(round => !pastRoundIds.has(round.id) && round.competitorsKnown && !generatedRoundIds.has(round.id)),
     pending: rounds.filter(round => !pastRoundIds.has(round.id) && !round.competitorsKnown),
   };
-  const generatedRoundIds = new Set(proposal.map(item => item.roundId));
   const totalGroups = activeRounds.reduce((sum, round) => sum + round.groups, 0);
   const roomCount = competition.schedule?.venues?.reduce((sum, venue) => sum + (venue.rooms?.length ?? 0), 0) ?? 0;
   const proposalOutdated = proposal.length > 0 && generatedWith !== undefined && generatedWith !== signature;
@@ -697,7 +699,9 @@ export function GroupWorkspace({ competitionId, userName, offline = false, simul
   }
 
   // With no round held yet, the "past" tab does not show: open the next one.
-  const shownTab = roundTab === "past" && !roundsByTab.past.length ? "ready" : roundTab;
+  // Lists with nothing in them do not show (past, generated) or give way to the generated rounds.
+  const shownTab = (roundTab === "past" || roundTab === "generated") && !roundsByTab[roundTab].length ? "ready"
+    : roundTab === "ready" && !roundsByTab.ready.length && roundsByTab.generated.length ? "generated" : roundTab;
   const shownRounds = roundsByTab[shownTab];
 
   /** Deletes a round's assignments, to generate it again (with "Generate new rounds"). */
@@ -856,7 +860,7 @@ export function GroupWorkspace({ competitionId, userName, offline = false, simul
           {outdatedNote}
           <section className="round-section" id="groups">
             <div className="section-heading"><div><h2>{t("rounds.title")} {shownTab === "pending" && <Hint align="start" text={t("rounds.laterHint")} />}</h2></div><div className="group-total"><small>{t("rounds.plannedTotal")}</small><strong>{tp("rounds.groups", totalGroups)}</strong></div></div>
-            <div className="round-subtabs" role="tablist">{(["past", "ready", "pending"] as const).filter(id => id !== "past" || roundsByTab.past.length > 0).map(id => <button key={id} role="tab" aria-selected={shownTab === id} className={shownTab === id ? "active" : ""} onClick={() => setRoundTab(id)} title={t(keyOf("rounds.tabsHelp", id))}>{t(keyOf("rounds.tabs", id))} <span>{roundsByTab[id].length}</span></button>)}</div>
+            <div className="round-subtabs" role="tablist">{(["past", "generated", "ready", "pending"] as const).filter(id => (id !== "past" && id !== "generated") || roundsByTab[id].length > 0).map(id => <button key={id} role="tab" aria-selected={shownTab === id} className={shownTab === id ? "active" : ""} onClick={() => setRoundTab(id)} title={t(keyOf("rounds.tabsHelp", id))}>{t(keyOf("rounds.tabs", id))} <span>{roundsByTab[id].length}</span></button>)}</div>
             {shownRounds.length === 0 ? <p className="setup-note">{t(keyOf("rounds.empty", shownTab))}</p> : <div className="round-table">
               <div className="round-table-head"><span>{t("rounds.columnRound")}</span><span>{t("rounds.columnCompetitors")}</span><span>{t("rounds.columnEntry")}</span><span>{t("rounds.columnGroups")}</span><span><i className="cell-chip mini scrambler">{TASK_CODES.scrambler}</i> {t("rounds.columnScramblers")}</span><span><i className="cell-chip mini runner">{TASK_CODES.runner}</i> {t("rounds.columnRunners")}</span><span /></div>
               {orderedRounds.map((round, index) => {

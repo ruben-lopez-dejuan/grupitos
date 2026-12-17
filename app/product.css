@@ -223,3 +223,8 @@ button.plain{padding:4px 6px;color:var(--blue);background:transparent;border:0;f
   .simulation-table .competition-row{grid-template-columns:1fr auto;gap:8px 12px}
   .simulation-table .competition-row>span{grid-column:1}
 }
+/* Four lists in Groups: on narrow screens they wrap instead of widening the page. */
+@media (max-width:760px){
+  .round-section .round-subtabs{flex-wrap:wrap;padding:8px 10px 0}
+  .round-section .round-subtabs button{flex:none;white-space:nowrap;padding:9px 10px;font-size:14px}
+}

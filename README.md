@@ -223,7 +223,8 @@ Se activa con el interruptor PRO de la barra superior. Está inspirado en CompSc
 - **Generar rondas nuevas:** genera solo las rondas que ya tienen competidores y aún no tienen resultados. Lo asignado antes cuenta: horas, cargas y quién compite o trabaja en cada momento.
 - **Tres pestañas en Grupos:**
   - **Ya celebradas:** rondas con resultados. Sus grupos se conservan y «Volver a generar» no los toca.
-  - **Por generar:** rondas con competidores conocidos y sin resultados.
+  - **Generadas:** rondas sin resultados que ya tienen grupos. Puedes ajustarlas o borrar sus asignaciones para generarlas otra vez.
+  - **Por generar:** rondas con competidores conocidos, sin resultados y todavía sin grupos. Si no queda ninguna, se abre «Generadas».
   - **Sin competidores todavía:** rondas cuyos competidores aún no se conocen.
 - **Borrar asignaciones** de una ronda ya generada, para generarla otra vez.
 - **Guardar en la WCA**, en la barra superior de todas las pantallas: abre lo mismo que Publicar en un cuadro de diálogo. Descarga el WCIF actual, enseña qué cambia y pide confirmación antes de enviar; después lo vuelve a leer para comprobarlo.
