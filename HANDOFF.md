@@ -29,7 +29,7 @@ Preferencias firmes del usuario:
 
 ## 2. Infraestructura y configuración
 
-- Variables de entorno: `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET` y `WCA_BASE_URL` (ver `.env.example`). Están en `.env.local`, que Git ignora, y en Vercel para producción. **Nunca mostrar ni commitear sus valores.**
+- Variables de entorno: `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET` y `WCA_BASE_URL` (ver `.env.example`). Opcionales: `KV_REST_API_URL` y `KV_REST_API_TOKEN` (Redis de Upstash para el registro de uso). `/admin/uso` solo lo ve el WCA ID fijo en `lib/usage.ts` (`USAGE_ADMIN_WCA_ID`), a petición del usuario. Están en `.env.local`, que Git ignora, y en Vercel para producción. **Nunca mostrar ni commitear sus valores.**
 - OAuth de la WCA: scopes `public manage_competitions` y callback `/api/auth/callback/wca`, en local y en producción.
 - Pendiente por parte del usuario:
   - Aviso de Safe Browsing en `lopezruben.com`: cerrar el registro DNS que apuntaba a GitHub Pages en IONOS y pedir revisión en Search Console.
@@ -67,7 +67,7 @@ Preferencias firmes del usuario:
 
 ## 4. Estado actual
 
-Último trabajo: la plantilla del Nacional pone Araba, Bizkaia y Gipuzkoa en el Pabellón y reparte en ellos sus rondas, sin tareas para el Pabellón; reloj y 7x7 r1 solo en Bizkaia y Gipuzkoa (tanda 50); botón «Guardar en la WCA» en todas las pantallas y selección «Recién generadas» al imprimir (tanda 49); jueces de rondas siguientes entre los clasificados (tanda 48) y resumen de grupos y hojas de tareas (tanda 47); antes, plantilla del Nacional al día con los scripts del 03/11/2026 y las decisiones de la organización (6.7, tandas 45 y 46). Las fases 1, 2 y 3 del modo PRO están hechas, la 4 casi y la 6 en buena parte (secciones 6 y 7). El historial por tandas, con lo hecho sin aprobación expresa del usuario, está en [`docs/INFORME_2026-10-23.md`](docs/INFORME_2026-10-23.md); la última es la 50.
+Último trabajo: registro de qué competiciones usan la app, en `/admin/uso` (tanda 51); la plantilla del Nacional pone Araba, Bizkaia y Gipuzkoa en el Pabellón y reparte en ellos sus rondas, sin tareas para el Pabellón; reloj y 7x7 r1 solo en Bizkaia y Gipuzkoa (tanda 50); botón «Guardar en la WCA» en todas las pantallas y selección «Recién generadas» al imprimir (tanda 49); jueces de rondas siguientes entre los clasificados (tanda 48) y resumen de grupos y hojas de tareas (tanda 47); antes, plantilla del Nacional al día con los scripts del 03/11/2026 y las decisiones de la organización (6.7, tandas 45 y 46). Las fases 1, 2 y 3 del modo PRO están hechas, la 4 casi y la 6 en buena parte (secciones 6 y 7). El historial por tandas, con lo hecho sin aprobación expresa del usuario, está en [`docs/INFORME_2026-10-23.md`](docs/INFORME_2026-10-23.md); la última es la 51.
 
 ### 4.1. Flujo y pestañas (`components/group-workspace.tsx`)
 

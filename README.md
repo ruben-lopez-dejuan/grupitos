@@ -251,7 +251,7 @@ Se activa con el interruptor PRO de la barra superior. Está inspirado en CompSc
 - **Lectura:** de la WCA se lee el WCIF de la competición, a través de la versión 2 de la API.
 - **Almacenamiento:**
   - el WCIF se guarda en IndexedDB y el borrador en `localStorage`, ambos en tu navegador;
-  - no hay base de datos en el servidor;
+  - en el servidor solo se apunta qué competiciones usan la app: su ID, nombre y fechas, cuántas veces se ha abierto y publicado su WCIF y cuándo. Nunca quién. Solo lo ve el autor de la app (WCA ID fijo en `lib/usage.ts`) en `/admin/uso`, y solo si el almacén está configurado (`lib/usage.ts`);
   - el token OAuth queda en la sesión cifrada del servidor.
 - **Escritura:** solo se escribe en la WCA al publicar, después de enseñar los cambios y pedir confirmación. Los ajustes de la app van en el WCIF público de la competición: no pongas datos privados en las notas.
 - **El archivo exportado** lleva datos personales (los del WCIF privado y tu propuesta). Guárdalo como guardarías el WCIF.
@@ -281,6 +281,7 @@ npm run dev
 | `NEXTAUTH_URL` | URL de la app, por ejemplo `http://localhost:3000`. |
 | `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET` | Aplicación OAuth de la WCA. |
 | `WCA_BASE_URL` | `https://www.worldcubeassociation.org`, o la de staging. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Opcional: Redis de Upstash (integración del Marketplace de Vercel) para apuntar qué competiciones usan la app. Sin ellas no se apunta nada. También vale `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`. |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Opcional: leer en el modo PRO hojas de Google no compartidas por enlace. Ver [`docs/GOOGLE_SHEETS.md`](docs/GOOGLE_SHEETS.md). |
 
 Para la aplicación OAuth de la WCA:

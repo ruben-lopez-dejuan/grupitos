@@ -194,3 +194,5 @@ button.plain{padding:4px 6px;color:var(--blue);background:transparent;border:0;f
 .task-order-moves button:not(:disabled):hover{border-color:var(--blue);color:var(--blue)}
 .task-order>.plain{justify-self:start}
 .task-order .hint{justify-self:start}
+/* Usage page (/admin/uso): which competitions use the app. */
+.usage-summary{margin:0 0 12px;color:var(--muted);font-size:14px}.usage-table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}.usage-table{min-width:880px}.usage-table td,.usage-table th{white-space:nowrap}.usage-table td:first-child{white-space:normal;min-width:240px}.usage-table td strong,.usage-table td small{display:block}.usage-table td small{margin-top:2px;color:var(--muted);font-size:13px}.usage-table .number{text-align:right}.usage-page .empty{padding:20px}
