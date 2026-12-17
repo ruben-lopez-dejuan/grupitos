@@ -11,8 +11,10 @@ const KEYS = { opens: `${PREFIX}opens`, publishes: `${PREFIX}publishes`, first: 
 type RedisConfig = { url: string; token: string };
 
 function redisConfig(): RedisConfig | undefined {
-  const url = process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN;
+  // Values pasted from a .env file may keep their quotes or spaces.
+  const clean = (value: string | undefined) => value?.trim().replace(/^(["'])(.*)\1$/, "$2").trim() || undefined;
+  const url = clean(process.env.KV_REST_API_URL) ?? clean(process.env.UPSTASH_REDIS_REST_URL);
+  const token = clean(process.env.KV_REST_API_TOKEN) ?? clean(process.env.UPSTASH_REDIS_REST_TOKEN);
   return url && token ? { url: url.replace(/\/$/, ""), token } : undefined;
 }
 
@@ -20,10 +22,12 @@ export function usageEnabled() {
   return !!redisConfig();
 }
 
-/** Runs commands in one request; undefined when not configured or on any failure. */
-async function pipeline(commands: string[][]): Promise<unknown[] | undefined> {
+type PipelineResult = { results: unknown[] } | { error: string };
+
+/** Runs commands in one request. Never throws: failures come back as a short reason (no secrets). */
+async function pipeline(commands: string[][]): Promise<PipelineResult> {
   const config = redisConfig();
-  if (!config) return undefined;
+  if (!config) return { error: "not-configured" };
   try {
     const response = await fetch(`${config.url}/pipeline`, {
       method: "POST",
@@ -32,11 +36,20 @@ async function pipeline(commands: string[][]): Promise<unknown[] | undefined> {
       cache: "no-store",
       signal: AbortSignal.timeout(4000),
     });
-    if (!response.ok) return undefined;
+    if (!response.ok) {
+      const detail = await response.text().catch(() => "");
+      const error = `HTTP ${response.status}${detail ? `: ${detail.slice(0, 160)}` : ""}`;
+      console.error(`[usage] ${error}`);
+      return { error };
+    }
     const results = await response.json() as Array<{ result?: unknown; error?: string }>;
-    return results.map(item => item.result);
-  } catch {
-    return undefined;
+    const failed = results.find(item => item.error);
+    if (failed) console.error(`[usage] ${failed.error}`);
+    return { results: results.map(item => item.result) };
+  } catch (error) {
+    const reason = error instanceof Error ? error.name === "TimeoutError" ? "timeout" : error.message : "unknown";
+    console.error(`[usage] ${reason}`);
+    return { error: reason };
   }
 }
 
@@ -96,10 +109,10 @@ export function usageRows(replies: unknown[]): UsageRow[] {
   return rows.sort((a, b) => latest(b).localeCompare(latest(a)) || a.id.localeCompare(b.id));
 }
 
-/** undefined when not configured or Redis did not answer. */
-export async function readUsage(): Promise<UsageRow[] | undefined> {
-  const replies = await pipeline([KEYS.opens, KEYS.publishes, KEYS.first, KEYS.last, KEYS.lastPublish, KEYS.info].map(key => ["HGETALL", key]));
-  return replies ? usageRows(replies) : undefined;
+/** The rows, or why Redis could not be read. */
+export async function readUsage(): Promise<{ rows: UsageRow[] } | { error: string }> {
+  const reply = await pipeline([KEYS.opens, KEYS.publishes, KEYS.first, KEYS.last, KEYS.lastPublish, KEYS.info].map(key => ["HGETALL", key]));
+  return "error" in reply ? reply : { rows: usageRows(reply.results) };
 }
 
 /** The only person who may see the usage page: the app's author. Fixed in the code on purpose. */

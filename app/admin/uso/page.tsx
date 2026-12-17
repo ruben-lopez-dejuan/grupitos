@@ -16,14 +16,15 @@ export default async function UsagePage() {
   if (!session?.accessToken) redirect("/");
   if (!isUsageAdmin(session.user?.wcaId)) notFound();
   const { t, locale } = await getI18n();
-  const rows = usageEnabled() ? await readUsage() : undefined;
+  const usage = usageEnabled() ? await readUsage() : undefined;
+  const rows = usage && "rows" in usage ? usage.rows : undefined;
   return (
     <main className="dashboard">
       <nav className="dash-nav"><div className="container nav-inner"><Link className="brand" href="/dashboard"><AppMark /> Grupitos</Link></div></nav>
       <section className="container dash-main usage-page">
         <div className="list-head"><div><p className="kicker">{t("usage.kicker")}</p><h1>{t("usage.title")}</h1><p>{t("usage.privacy")}</p></div></div>
         {!usageEnabled() ? <div className="empty"><p>{t("usage.notConfigured")}</p></div>
-          : !rows ? <div className="empty"><p>{t("usage.unreachable")}</p></div>
+          : !rows ? <div className="empty"><p>{t("usage.unreachable")}</p>{usage && "error" in usage && <p><code>{usage.error}</code></p>}</div>
           : !rows.length ? <div className="empty"><p>{t("usage.none")}</p></div>
           : <>
             <UsageTable rows={rows} locale={locale} t={t} />

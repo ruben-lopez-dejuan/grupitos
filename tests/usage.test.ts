@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { isUsageAdmin, openCommands, publishCommands, readUsage, recordOpen, usageRows } from "@/lib/usage";
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -39,7 +40,21 @@ describe("usage", () => {
     vi.stubEnv("KV_REST_API_TOKEN", "token");
     vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("down"); }));
     await expect(recordOpen("A", {})).resolves.toBeUndefined();
-    await expect(readUsage()).resolves.toBeUndefined();
+    await expect(readUsage()).resolves.toEqual({ error: "down" });
+  });
+
+  it("reads values pasted with quotes and reports why the store did not answer", async () => {
+    vi.stubEnv("KV_REST_API_URL", "");
+    vi.stubEnv("KV_REST_API_TOKEN", "");
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", " \"https://redis.example\" ");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "'token'");
+    const fetch = vi.fn(async () => new Response("{\"error\":\"WRONGPASS\"}", { status: 401 }));
+    vi.stubGlobal("fetch", fetch);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(readUsage()).resolves.toEqual({ error: "HTTP 401: {\"error\":\"WRONGPASS\"}" });
+    const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://redis.example/pipeline");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer token");
   });
 
   it("lists competitions, the most recently used first", () => {
