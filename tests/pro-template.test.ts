@@ -51,14 +51,13 @@ describe("PRO templates", () => {
     const pro = after.pro!;
     expect(pro.sets!.map(set => set.id)).toEqual([
       "sc26-finals26-bizkaia", "sc26-finals26-gipuzkoa", "sc26-333bf-r2-bizkaia", "sc26-333bf-r2-gipuzkoa",
-      "sc26-final333-odd", "sc26-final333-even", "sc26-final333-rest", "sc26-semi333-bizkaia", "sc26-semi333-gipuzkoa", "sc26-semi333-araba", "sc26-finals-odd", "sc26-finals-even",
+      "sc26-final333-odd", "sc26-final333-even", "sc26-final333-rest", "sc26-semi333-bizkaia", "sc26-semi333-gipuzkoa", "sc26-semi333-araba",
       ...["sc26-parejas-minx", ...["clock-r1", "777-r1", "555-r1", "minx-r1", "444-r1", "222-r1", "skewb-r1", "333-r1"].map(round => `sc26-side-${round}`)].flatMap((id, index) => [`${id}-featured`, `${id}-top`, `${id}-rest`, ...(index === 0 ? ["sc26-side-crew-pyram"] : [])]),
       "sc26-featured", "sc26-top", "sc26-later-featured", "sc26-core",
       "sc26-delegates-12-sábado", "sc26-delegates-3-sábado", "sc26-delegates-4-sábado", "sc26-delegates-12-domingo", "sc26-delegates-3-domingo", "sc26-delegates-4-domingo", "sc26-delegates-12-lunes", "sc26-delegates-3-lunes", "sc26-delegates-4-lunes", "sc26-delegates-5", "sc26-delegates-6",
       "sc26-aes", "sc26-data", "sc26-streaming", "sc26-streaming-gipuzkoa", "sc26-everyone", "sc26-later-everyone",
     ]);
     expect(pro.sets!.find(set => set.id === "sc26-featured")!.lanes).toEqual(["7:11"]);
-    expect(pro.sets!.find(set => set.id === "sc26-finals-even")).toMatchObject({ rounds: "final", positions: "even", first: "sc26-spaniards", lanes: ["7:12"] });
     expect(pro.staffing).toEqual({
       "7:10": { stations: 14, judges: 16, maxPerGroup: 28, scramblers: 4, runners: 3 }, "7:11": { stations: 14, judges: 16, maxPerGroup: 21, scramblers: 4, runners: 3 }, "7:12": { stations: 14, judges: 16, maxPerGroup: 28, scramblers: 4, runners: 3 },
       "8:room": { stations: 20, scramblers: 2, runners: 2 },
@@ -86,16 +85,17 @@ describe("PRO templates", () => {
     expect(pro.schedule).toEqual(before.pro!.schedule);
   });
 
-  it("follow the 2026 scripts in the finals they cover and in 3BLD round 2", () => {
+  it("seat every final but 3x3 as the 2026 championship did, and follow the scripts in 3BLD round 2", () => {
     const { settings: after } = applyTemplate(settings(schedule()), schedule(), SPANISH_CHAMPIONSHIP_2026);
     const pro = after.pro!;
     const setsOf = (roundId: string) => pro.sets!.filter(set => Array.isArray(set.rounds) && set.rounds.includes(roundId));
-    for (const roundId of ["clock-r2", "777-r2", "sq1-r2", "666-r2"]) {
+    for (const roundId of ["clock-r2", "777-r2", "sq1-r2", "666-r2", "555-r2", "minx-r2", "333bf-r3", "222-r3", "444-r3", "333oh-r3", "pyram-r3", "skewb-r3"]) {
       expect(setsOf(roundId).map(set => set.id)).toEqual(["sc26-finals26-bizkaia", "sc26-finals26-gipuzkoa"]);
       expect(after.rounds.find(round => round.id === roundId)).toMatchObject({ scramblers: 3, runners: 3, staffSetByHand: true });
     }
     expect(pro.sets!.find(set => set.id === "sc26-finals26-bizkaia")).toMatchObject({ top: 14, first: "sc26-spaniards", overfill: true, lanes: ["7:11"] });
-    expect(pro.sets!.findIndex(set => set.id === "sc26-finals26-gipuzkoa")).toBeLessThan(pro.sets!.findIndex(set => set.id === "sc26-finals-odd"));
+    // The 3x3 final keeps its own sets.
+    expect(setsOf("333-r4").map(set => set.id)).toEqual(["sc26-final333-odd", "sc26-final333-even", "sc26-final333-rest"]);
     // Nobody featured and no delegates' sets in 3BLD round 2.
     expect(setsOf("333bf-r2").map(set => [set.id, set.top, set.lanes, set.featured])).toEqual([["sc26-333bf-r2-bizkaia", 21, ["7:11"], undefined], ["sc26-333bf-r2-gipuzkoa", undefined, ["7:12"], undefined]]);
     expect(after.rounds.find(round => round.id === "333bf-r2")).toMatchObject({ scramblers: 4, runners: 3, staffSetByHand: true });

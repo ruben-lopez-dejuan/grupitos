@@ -8,9 +8,9 @@
  * at most 21 per group on Bizkaia and 28 elsewhere, and the people in the individual puzzle contest
  * do not compete in Square-1, 6x6 or 3BLD (no sets for them: the review lists anyone left).
  * Later rounds from the 2026 scripts (1_saturday/0_after_333bf-r1.cs, lib/_assign.cs and
- * lib/_volunteers.cs, which are still being written): the clock, 7x7, Square-1 and 6x6 finals and
- * 3BLD round 2. The other later rounds are provisional, from the Spanish Championship 2025 scripts
- * (the 2026 ones are not written yet): finals split odd and even with Spaniards first (lib/_finals.cs), the 3x3 final
+ * lib/_volunteers.cs): the finals but 3x3 (FinalAssignGroups, which the championship used in all of
+ * them, as its final WCIF shows) and 3BLD round 2. The other later rounds are provisional, from the
+ * Spanish Championship 2025 scripts: the 3x3 final
  * head to head (3_monday/3_assign_333-r4.cs), the 3x3 semifinal by position per stage
  * (2_sunday/5_assign_333-r3.cs) and the top featured on the main stage elsewhere
  * (NormalRoundAssignmentSets).
@@ -35,10 +35,13 @@ const FIRST_ROUND_GROUPS: Record<string, number> = { "clock-r1": 2, "777-r1": 2,
 /** The first rounds on Bizkaia and Gipuzkoa only (the organizers put clock there too). */
 const FIRST_ROUNDS_ON_TWO = ["clock-r1", ...TWO_STAGES];
 const SUNDAY = ["pyram-r1", "444-r1", "222-r1", "skewb-r1", "333-r1", "333oh-r1"];
-/** FinalAssignGroups in the 2026 scripts. The other finals are not in them yet. */
-const FINALS_2026 = ["clock-r2", "777-r2", "sq1-r2", "666-r2"];
+/**
+ * FinalAssignGroups in the 2026 scripts. The scripts only had the clock, 7x7, Square-1 and 6x6
+ * finals, but the championship seated every final but 3x3 this way (its final WCIF, 17/12/2026).
+ */
+const FINALS_2026 = ["clock-r2", "777-r2", "sq1-r2", "666-r2", "555-r2", "minx-r2", "333bf-r3", "222-r3", "444-r3", "333oh-r3", "pyram-r3", "skewb-r3"];
 /** Every event's last round: 3 scramblers and 3 runners. */
-const ALL_FINALS = [...FINALS_2026, "555-r2", "minx-r2", "333bf-r3", "333-r4", "222-r3", "444-r3", "333oh-r3", "pyram-r3", "skewb-r3"];
+const ALL_FINALS = [...FINALS_2026, "333-r4"];
 /** Later rounds that are not finals, by day (3x3 round 3 and 3BLD round 2 have their own sets). */
 const SUNDAY_LATER = ["pyram-r2"];
 const MONDAY_LATER = ["333-r2", "444-r2", "222-r2", "333oh-r2", "skewb-r2"];
@@ -55,7 +58,7 @@ const STAGES = {
   stages: [{ name: ARABA, color: "#F39200" }, { name: BIZKAIA, color: "#008B3B" }, { name: GIPUZKOA, color: "#25346C" }],
   rounds: {
     ...Object.fromEntries(Object.entries(FIRST_ROUND_GROUPS).map(([id, groups]) => [id, FIRST_ROUNDS_ON_TWO.includes(id) ? { stages: [BIZKAIA, GIPUZKOA], groups } : { groups }])),
-    ...Object.fromEntries(["333bf-r2", ...FINALS_2026, "555-r2", "minx-r2", "333bf-r3", "222-r3", "444-r3", "333oh-r3", "pyram-r3", "skewb-r3"].map(id => [id, { stages: [BIZKAIA, GIPUZKOA], groups: 1 }])),
+    ...Object.fromEntries(["333bf-r2", ...FINALS_2026].map(id => [id, { stages: [BIZKAIA, GIPUZKOA], groups: 1 }])),
     // The semifinal: one group per stage.
     "333-r3": { groups: 1 },
     "333-r4": { stages: [BIZKAIA, GIPUZKOA] },
@@ -139,7 +142,7 @@ export const SPANISH_CHAMPIONSHIP_2026: ProTemplate = {
   format: TEMPLATE_FORMAT,
   version: 1,
   name: "Campeonato de España 2026",
-  note: "Según los scripts de 2026: 5 destacados y un top por prueba en Bizkaia, 14 estaciones con 16 jueces, 21 por grupo como máximo en Bizkaia y 28 en Araba y Gipuzkoa. Pyraminx y 3x3 no caben con estos máximos: la revisión lo avisa. Hay que importar de la hoja las propiedades team, delegate-cluster, delegate-cluster-extra y puzzles. Quien hace puzles individual no debe competir en Square-1, 6x6 ni 3BLD: si sigue inscrito, la revisión lo avisa y hay que quitarlo de esas pruebas en la WCA. Finales de reloj, 7x7, Square-1 y 6x6: los 14 primeros (primero los españoles) en Bizkaia, sentados desde el centro, y el resto en Gipuzkoa. Las demás rondas siguientes son provisionales, copiadas de 2025.",
+  note: "Según los scripts de 2026: 5 destacados y un top por prueba en Bizkaia, 14 estaciones con 16 jueces, 21 por grupo como máximo en Bizkaia y 28 en Araba y Gipuzkoa. Pyraminx y 3x3 no caben con estos máximos: la revisión lo avisa. Hay que importar de la hoja las propiedades team, delegate-cluster, delegate-cluster-extra y puzzles. Quien hace puzles individual no debe competir en Square-1, 6x6 ni 3BLD: si sigue inscrito, la revisión lo avisa y hay que quitarlo de esas pruebas en la WCA. Todas las finales menos la de 3x3, como se hicieron en el campeonato: los 14 primeros (primero los españoles) en Bizkaia, sentados desde el centro, y el resto en Gipuzkoa, también con los españoles primero. Las demás rondas siguientes son provisionales, copiadas de 2025.",
   // CanVolunteer: without a team, only in one's own events and with a WCA ID. The rest is the
   // setup prepared for the championship.
   options: {
@@ -207,9 +210,6 @@ export const SPANISH_CHAMPIONSHIP_2026: ProTemplate = {
       set("sc26-semi333-bizkaia", "Semifinal 3x3: Bizkaia", { rounds: ["333-r3"], top: 22, lanes: [BIZKAIA] }),
       set("sc26-semi333-gipuzkoa", "Semifinal 3x3: Gipuzkoa", { rounds: ["333-r3"], top: 28, lanes: [GIPUZKOA] }),
       set("sc26-semi333-araba", "Semifinal 3x3: Araba", { rounds: ["333-r3"], lanes: [ARABA] }),
-      // Finals (FinalsAssignmentSets): odd positions on Bizkaia, even on Gipuzkoa, Spaniards first.
-      set("sc26-finals-odd", "Finales: impares", { rounds: "final", first: "sc26-spaniards", positions: "odd", lanes: [BIZKAIA] }),
-      set("sc26-finals-even", "Finales: pares", { rounds: "final", first: "sc26-spaniards", positions: "even", lanes: [GIPUZKOA] }),
       // The extra sets of 6_assign_main.cs. Parejas: only group 1 of Megaminx is free. The side room
       // team and its delegate scramble the multi during the first groups of Pyraminx.
       ...keptToGroups("sc26-parejas-minx", "Puzles parejas", "sc26-parejas", "minx-r1", "minx", 2, [1]),
@@ -245,7 +245,7 @@ export const SPANISH_CHAMPIONSHIP_2026: ProTemplate = {
       // FinalAssignGroups (2026), SeedToStation on Bizkaia: from the centre of rows of 8 and 6, which
       // is what 2 rows of 4 tables of 2 give with 14 stations. Gipuzkoa takes the rule below.
       { id: "sc26-finals26-bizkaia", rounds: FINALS_2026, lanes: [BIZKAIA], groups: "any", mode: "ascending", sortBy: "seed", first: "sc26-spaniards", seating: "center", exclusions: [] },
-      // FinalsStations (2025): by position, Spaniards first. Side room finals keep the rule above.
+      // Gipuzkoa in the finals (and the 3x3 final): by position, Spaniards first, from station 1.
       { id: "sc26-finals", rounds: "final", lanes: [], groups: "any", mode: "ascending", sortBy: "seed", first: "sc26-spaniards", exclusions: [] },
     ],
     teams: {

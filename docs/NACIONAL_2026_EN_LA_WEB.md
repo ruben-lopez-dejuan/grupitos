@@ -157,9 +157,15 @@ Los scripts de rondas siguientes de 2026 están a medias: a 05/11/2026 solo exis
 `1_saturday/0_after_333bf-r1.cs`. Lo que ya definen va en la plantilla, antes que todo lo demás.
 `SecondRoundAssignGroups`, definido en el script pero sin usar, no está recogido: pone 25 en Bizkaia.
 
+Los scripts solo traían `FinalAssignGroups` para reloj, 7x7, Square-1 y 6x6, pero en el campeonato se
+hizo igual en todas las finales menos la de 3x3. Así que la plantilla lo aplica a las doce
+(17/12/2026). Comparado con el WCIF final del campeonato, la app pone a los 247 finalistas en el mismo
+escenario y la misma estación que se usaron. Para Square-1 y OH hay que contar también a quien
+estaba asignado y no se presentó.
+
 | Conjunto | Rondas | Quién | Dónde |
 | --- | --- | --- | --- |
-| Finales 2026: Bizkaia | Reloj, 7x7, Square-1 y 6x6 r2 | top 14, contando primero a los españoles; **Plazas:** hasta el máximo del escenario | Bizkaia |
+| Finales 2026: Bizkaia | Todas las finales menos la de 3x3 | top 14, contando primero a los españoles; **Plazas:** hasta el máximo del escenario | Bizkaia |
 | Finales 2026: Gipuzkoa | Las mismas | el resto | Gipuzkoa |
 | 3BLD ronda 2: Bizkaia | 3BLD r2 | top 21, sin destacados (25 en el script; 21 es el máximo de Bizkaia) | Bizkaia |
 | 3BLD ronda 2: Gipuzkoa | 3BLD r2 | el resto | Gipuzkoa |
@@ -169,7 +175,7 @@ estación por posición, primero los españoles y **desde el centro**: con 2 fil
 estaciones da exactamente el `SeedToStation` del script (filas de 8 y 6). En Gipuzkoa, por posición,
 primero los españoles. Las estaciones solo se aplican con la zona en puestos fijos o mixto.
 
-Personal por ronda: 3BLD r2 con 4 mezcladores y 3 runners; esas finales con 3 y 3. Diferencias con
+Personal por ronda: 3BLD r2 con 4 mezcladores y 3 runners; las finales con 3 y 3. Diferencias con
 `FinalAssignStaff`, porque la app no lo permite o el script no lo define:
 
 - Gipuzkoa lleva 3 mezcladores y no 2, porque una ronda tiene un número para todos sus escenarios.
@@ -181,20 +187,19 @@ Personal por ronda: 3BLD r2 con 4 mezcladores y 3 runners; esas finales con 3 y 
 
 El resto de rondas siguientes aún no tiene script de 2026, así que la plantilla copia los de 2025
 (`Scripts-Compscript/SpanishChampionship2025`) con los escenarios de 2026. Van antes que los de
-primeras rondas, cada uno con sus rondas, así que no se pisan. «Finales» son aquí las que no están
-arriba (5x5, Megaminx y las del domingo y el lunes):
+primeras rondas, cada uno con sus rondas, así que no se pisan. De las finales solo queda aquí la de
+3x3:
 
 | Conjunto | Rondas | Quién | Dónde |
 | --- | --- | --- | --- |
 | Final 3x3: impares / pares | 333-r4 | top 12, contando primero a los españoles, impares / pares, por ranking | Bizkaia / Gipuzkoa, grupos 2 a 7 (cara a cara, el mejor en el 7) |
 | Final 3x3: grupo 1 | 333-r4 | el resto | grupo 1 (Gipuzkoa) |
 | Semifinal 3x3 | 333-r3 | top 22 / top 28 / el resto; cada escenario se llena hasta el reparto par (con 42: 14 en cada uno) | Bizkaia / Gipuzkoa / Araba |
-| Finales: impares / pares | Finales | impares / pares, contando primero a los españoles | Bizkaia / Gipuzkoa |
 | Destacados (rondas siguientes) | Rondas siguientes sin finales | top 4 por grupo, destacados | Bizkaia |
 | Delegados | Pyraminx r2 (domingo); 3x3 r2, 4x4 r2, 2x2 r2, OH r2 y Skewb r2 (lunes) | por grupo de delegados | lunes: 1 y 2 Araba, 3 Bizkaia, 4 Gipuzkoa |
 | Resto (rondas siguientes) | Rondas siguientes sin finales | el resto | cualquier escenario |
 
-Y una regla de estación para las finales: por posición, de menor a mayor, primero los españoles
+Y una regla de estación para Gipuzkoa en las finales y para la final de 3x3: por posición, de menor a mayor, primero los españoles
 (`FinalsStations`). En 2025 la final de 3x3 tenía 8 pares (top 16, grupos 2 a 9); en el horario de
 2026 hay 6 grupos a la vez, así que son 12, y los 4 restantes van al grupo 1, que dura 20 minutos.
 Las posiciones son las de la ronda anterior. Revisa estos números cuando estén los scripts de 2026.
