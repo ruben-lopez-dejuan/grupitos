@@ -67,7 +67,7 @@ Preferencias firmes del usuario:
 
 ## 4. Estado actual
 
-Último trabajo: Next.js 16.4.6 y Vite 8.3.8 por avisos de seguridad (tanda 52); registro de qué competiciones usan la app, en `/admin/uso` (tanda 51); la plantilla del Nacional pone Araba, Bizkaia y Gipuzkoa en el Pabellón y reparte en ellos sus rondas, sin tareas para el Pabellón; reloj y 7x7 r1 solo en Bizkaia y Gipuzkoa (tanda 50); botón «Guardar en la WCA» en todas las pantallas y selección «Recién generadas» al imprimir (tanda 49); jueces de rondas siguientes entre los clasificados (tanda 48) y resumen de grupos y hojas de tareas (tanda 47); antes, plantilla del Nacional al día con los scripts del 03/11/2026 y las decisiones de la organización (6.7, tandas 45 y 46). Las fases 1, 2 y 3 del modo PRO están hechas, la 4 casi y la 6 en buena parte (secciones 6 y 7). El historial por tandas, con lo hecho sin aprobación expresa del usuario, está en [`docs/INFORME_2026-10-23.md`](docs/INFORME_2026-10-23.md); la última es la 52.
+Último trabajo: simulaciones de competiciones, con avance por reloj o ronda a ronda y resultados reales o inventados (tanda 53); Next.js 16.4.6 y Vite 8.3.8 por avisos de seguridad (tanda 52); registro de qué competiciones usan la app, en `/admin/uso` (tanda 51); la plantilla del Nacional pone Araba, Bizkaia y Gipuzkoa en el Pabellón y reparte en ellos sus rondas, sin tareas para el Pabellón; reloj y 7x7 r1 solo en Bizkaia y Gipuzkoa (tanda 50); botón «Guardar en la WCA» en todas las pantallas y selección «Recién generadas» al imprimir (tanda 49); jueces de rondas siguientes entre los clasificados (tanda 48) y resumen de grupos y hojas de tareas (tanda 47); antes, plantilla del Nacional al día con los scripts del 03/11/2026 y las decisiones de la organización (6.7, tandas 45 y 46). Las fases 1, 2 y 3 del modo PRO están hechas, la 4 casi y la 6 en buena parte (secciones 6 y 7). El historial por tandas, con lo hecho sin aprobación expresa del usuario, está en [`docs/INFORME_2026-10-23.md`](docs/INFORME_2026-10-23.md); la última es la 53.
 
 ### 4.1. Flujo y pestañas (`components/group-workspace.tsx`)
 
@@ -340,6 +340,14 @@ Archivo local del usuario (**no commitear: tiene datos personales**). Estructura
    - Escribir actividades y `assignments` en el WCIF, conservando las extensiones desconocidas. *Hecho: descarga (6.9) y PATCH (6.13).*
    - Mostrar el diff, pedir confirmación explícita, hacer el PATCH y volver a leer el WCIF para comprobarlo. *Hecho (6.13).*
    - Informes. *Pendiente.*
+
+Simulaciones (tanda 53, `lib/simulation.ts`, `components/simulation-bar.tsx`, `components/simulation-list.tsx`, `/simulation/[simulationId]`):
+
+- Una simulación es un `StoredCompetition` con id `sim-…` y el campo `simulation` (el WCIF original intacto en `source`, el reloj, las rondas terminadas a mano y una semilla). `simulated()` deriva de ahí el WCIF que ve la app: resultados de las rondas terminadas y, en las siguientes, la gente que pasó sin resultados, como WCA Live.
+- El área de trabajo va con `offline` y `simulation`: sin «Actualizar desde la WCA», «Empezar de cero» ni «Guardar en la WCA». La barra llama a `applyFresh`, el mismo paso que «Actualizar desde la WCA».
+- La página de la simulación no exige sesión, como `/demo`: todo está en el navegador.
+- Plan acordado con el usuario el 17/12/2026: 1) simulación (hecha), 2) pestaña **Análisis** en cualquier competición: carga por persona, calidad de las tareas, huecos y conflictos, y grupos; 3) **variantes**: duplicar una simulación para probar otros ajustes desde el mismo momento y compararlas, incluida la asignación real de CompScript, que se guarda en `source`.
+- Nacional 2026: el usuario quiere simularlo con el WCIF privado descargado el 17/12/2026 (las 336 inscripciones aceptadas; 29 no compitieron) y su plantilla PRO del 30/10/2026. Los archivos están en su carpeta de Descargas y nunca se suben a git.
 
 Pendientes conocidos:
 

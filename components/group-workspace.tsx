@@ -27,6 +27,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { TASK_CODES, type GeneratedAssignment, type TaskRole } from "@/lib/assignments";
 import { keyOf } from "@/lib/i18n";
 import { getCompetition, saveCompetition, type StoredCompetition } from "@/lib/competition-store";
+import { SimulationBar } from "@/components/simulation-bar";
 import { groupsFromWcif, hasWcifGroups, wcifGroupsNeedStages } from "@/lib/wcif-groups";
 import { draftStorageKey, generationSignature, parseDraft, withSharedUnavailability, type Draft, type WorkspaceSettings } from "@/lib/draft";
 import { TOP_TOGETHER_COUNT, topTogetherCountOf, normalizeOptions, DEFAULT_OPTIONS, generateAssignments, groupSizes, type AssignmentOptions } from "@/lib/group-generator";
@@ -43,7 +44,7 @@ import { staffingOf, type LaneStaffing, type ProConfig } from "@/lib/pro/schedul
 import { DEFAULT_SCORING, type ScoringConfig } from "@/lib/pro/scoring";
 import { eventBusyWindows, groupSlots, importSchedule, minScheduledGroups, scheduleLanes, setRoundGroups, targetKey, withScheduledGroups, type ProSchedule } from "@/lib/pro/schedule";
 import { dualPartners } from "@/lib/dual-rounds";
-import { finalRoundIds, isFirstRound, registrationRoundIds, withRegistrationRounds, acceptedPeople, personKey, initialRounds, roundHasResults, shapeRound, SORTING_RULES, type GenerationRound, resuggestRounds, suggestRunners, suggestScramblers, usesFixedStations, type RoundConfig, type SortingRule, type ZoneMode } from "@/lib/rounds";
+import { finalRoundIds, isFirstRound, parseRoundNumber, registrationRoundIds, withRegistrationRounds, acceptedPeople, personKey, initialRounds, roundHasResults, shapeRound, SORTING_RULES, type GenerationRound, resuggestRounds, suggestRunners, suggestScramblers, usesFixedStations, type RoundConfig, type SortingRule, type ZoneMode } from "@/lib/rounds";
 import { normalizeSeating, seatingStations, stationOrder, tablesInRow, type Seating } from "@/lib/seating";
 import { DEFAULT_PRINTING } from "@/lib/scorecards/options";
 import type { RoundRules } from "@/lib/validation";
@@ -100,7 +101,7 @@ function laneChoices(schedule: ProSchedule) {
   return scheduleLanes(schedule).map(lane => ({ key: lane.key, name: lane.name, color: lane.color, hasStages: lane.stageId !== undefined || (schedule.rooms.find(room => room.id === lane.roomId)?.stages.length ?? 0) > 0 }));
 }
 
-export function GroupWorkspace({ competitionId, userName, offline = false }: { competitionId: string; userName: string; /** The demo: no WCA to read from or publish to. */ offline?: boolean }) {
+export function GroupWorkspace({ competitionId, userName, offline = false, simulation = false }: { competitionId: string; userName: string; /** The demo: no WCA to read from or publish to. */ offline?: boolean; /** A simulation (lib/simulation.ts): offline, moved forward from its own bar. */ simulation?: boolean }) {
   const { t, tp, locale } = useI18n();
   const eventName = useEventName();
   const [competition, setCompetition] = useState<StoredCompetition>();
@@ -617,46 +618,68 @@ export function GroupWorkspace({ competitionId, userName, offline = false }: { c
     try {
       const response = await fetch(`/api/wca/competitions/${encodeURIComponent(competition.id)}`);
       if (!response.ok) { setRefreshNote(t("workspace.refreshFailed")); return; }
-      const data = await response.json() as StoredCompetition;
-      await saveCompetition(data);
-      setCompetition(data);
-      const aliases = staleKeys(data);
-      if (aliases.size) {
-        setSettings(current => current && rekeyPeople(current, aliases));
-        setProposal(current => rekeyPeople(current, aliases));
-      }
-      // Someone else may have saved newer settings at the WCA.
-      const saved = await readSettings(data);
-      if (saved && saved.savedAt > (remoteSavedAt ?? "")) setRemoteNewer({ data, saved });
-      const fresh = initialRounds(data, stations, zoneMode);
-      const opened: string[] = [];
-      setSettings(current => current && {
-        ...current,
-        rounds: current.rounds.map(round => {
-          const now = fresh.find(item => item.id === round.id);
-          if (!now) return round;
-          if (now.competitorsKnown && !round.competitorsKnown) {
-            opened.push(roundName(round));
-            const known = { ...round, competitors: now.competitors, competitorsKnown: true, enabled: true, ...(now.fromRegistrations ? { fromRegistrations: true } : {}) };
-            return round.staffSetByHand ? known : { ...shapeRound(known, current.stations, current.zoneMode), enabled: true };
-          }
-          return { ...round, competitors: now.competitors, competitorsKnown: now.competitorsKnown };
-        }),
-      });
-      // Volunteers with a WCA ID keep the name the WCA has.
-      const ids = (settings?.pro?.people?.volunteers ?? []).flatMap(volunteer => volunteer.wcaId ? [volunteer.wcaId] : []);
-      const found = ids.length ? await fetchWcaNames(ids) : undefined;
-      if (found) setSettings(current => {
-        if (!current?.pro?.people) return current;
-        const renamed = withWcaNames(current.pro.people, found.people);
-        return renamed.changed ? { ...current, pro: { ...current.pro, people: renamed.people } } : current;
-      });
+      const opened = await applyFresh(await response.json() as StoredCompetition);
       setRefreshNote(opened.length ? t("workspace.refreshNew", { rounds: opened.join(", ") }) : t("workspace.refreshNothing"));
     } catch {
       setRefreshNote(t("workspace.refreshFailed"));
     } finally {
       setRefreshing(false);
     }
+  }
+
+  /** A simulation moved forward: stored, and the rounds whose people are now known opened. */
+  async function simulationMoved(next: StoredCompetition, revealed: string[]) {
+    const opened = await applyFresh(next);
+    const names = (ids: string[]) => ids.map(id => roundName({ eventId: id.split("-")[0], roundNumber: parseRoundNumber(id) })).join(", ");
+    setRefreshNote([revealed.length ? t("simulation.revealed", { rounds: names(revealed) }) : t("simulation.nothingNew"), opened.length ? t("simulation.opened", { rounds: opened.join(", ") }) : ""].filter(Boolean).join(" "));
+  }
+
+  /** A simulation back to its start: no results, and a fresh draft. */
+  async function simulationRestarted(next: StoredCompetition) {
+    await saveCompetition(next);
+    try { localStorage.removeItem(draftStorageKey(next.id)); } catch { /* storage blocked */ }
+    location.reload();
+  }
+
+  /**
+   * A newer WCIF (from the WCA, or a simulation moved forward): stored, with the settings and the
+   * proposal kept. Returns the names of the rounds whose competitors are now known.
+   */
+  async function applyFresh(data: StoredCompetition) {
+    await saveCompetition(data);
+    setCompetition(data);
+    const aliases = staleKeys(data);
+    if (aliases.size) {
+      setSettings(current => current && rekeyPeople(current, aliases));
+      setProposal(current => rekeyPeople(current, aliases));
+    }
+    // Someone else may have saved newer settings at the WCA.
+    const saved = await readSettings(data);
+    if (saved && saved.savedAt > (remoteSavedAt ?? "")) setRemoteNewer({ data, saved });
+    const fresh = initialRounds(data, stations, zoneMode);
+    // Read from the settings shown now: the updater below may run later.
+    const opened = (settings?.rounds ?? []).filter(round => fresh.some(item => item.id === round.id && item.competitorsKnown) && !round.competitorsKnown).map(roundName);
+    setSettings(current => current && {
+      ...current,
+      rounds: current.rounds.map(round => {
+        const now = fresh.find(item => item.id === round.id);
+        if (!now) return round;
+        if (now.competitorsKnown && !round.competitorsKnown) {
+          const known = { ...round, competitors: now.competitors, competitorsKnown: true, enabled: true, ...(now.fromRegistrations ? { fromRegistrations: true } : {}) };
+          return round.staffSetByHand ? known : { ...shapeRound(known, current.stations, current.zoneMode), enabled: true };
+        }
+        return { ...round, competitors: now.competitors, competitorsKnown: now.competitorsKnown };
+      }),
+    });
+    // Volunteers with a WCA ID keep the name the WCA has.
+    const ids = simulation ? [] : (settings?.pro?.people?.volunteers ?? []).flatMap(volunteer => volunteer.wcaId ? [volunteer.wcaId] : []);
+    const found = ids.length ? await fetchWcaNames(ids) : undefined;
+    if (found) setSettings(current => {
+      if (!current?.pro?.people) return current;
+      const renamed = withWcaNames(current.pro.people, found.people);
+      return renamed.changed ? { ...current, pro: { ...current.pro, people: renamed.people } } : current;
+    });
+    return opened;
   }
 
   function createProposal() {
@@ -700,18 +723,19 @@ export function GroupWorkspace({ competitionId, userName, offline = false }: { c
 
     <section className="workspace-main">
       {/* No sidebar: the mark, the competition and the steps all live in these two bars. */}
-      <header className="workspace-topbar"><div><Link className="product-mark compact" href="/dashboard" title={t("workspace.breadcrumb")}><AppMark /></Link><strong title={competition.id}>{competition.name}</strong><Link className="change-competition" href="/dashboard">{t("workspace.changeCompetition")}</Link><button type="button" className="change-competition refresh" disabled={refreshing} onClick={refreshFromWca} title={t("workspace.refreshHelp")}>{refreshing ? t("workspace.refreshing") : t("workspace.refresh")}</button><button type="button" className="change-competition restart" disabled={restarting} onClick={startFromScratch} title={t("workspace.restartHelp")}>{restarting ? t("workspace.restarting") : t("workspace.restart")}</button></div><div className="workspace-topbar-actions"><label className={`pro-switch ${pro ? "on" : ""}`} title={t("pro.toggleHelp")}><input type="checkbox" role="switch" checked={!!pro} onChange={event => setPro(event.target.checked)} /><span>{t("pro.toggle")}</span></label><div className="sync-state"><i /> {t("workspace.savedHere")}</div><button type="button" className="button secondary save-wca" onClick={() => setSaving(true)} title={t("workspace.saveWcaHelp")}>{t("workspace.saveWca")}</button><LanguageSwitcher compact /><ThemeToggle compact /><span className="user-badge" title={`${userName} · ${t("auth.wcaAccount")}`}>{userName.slice(0, 1).toUpperCase()}</span></div></header>
+      <header className="workspace-topbar"><div><Link className="product-mark compact" href="/dashboard" title={t("workspace.breadcrumb")}><AppMark /></Link><strong title={competition.id}>{competition.name}</strong><Link className="change-competition" href="/dashboard">{t("workspace.changeCompetition")}</Link>{!simulation && <><button type="button" className="change-competition refresh" disabled={refreshing} onClick={refreshFromWca} title={t("workspace.refreshHelp")}>{refreshing ? t("workspace.refreshing") : t("workspace.refresh")}</button><button type="button" className="change-competition restart" disabled={restarting} onClick={startFromScratch} title={t("workspace.restartHelp")}>{restarting ? t("workspace.restarting") : t("workspace.restart")}</button></>}</div><div className="workspace-topbar-actions"><label className={`pro-switch ${pro ? "on" : ""}`} title={t("pro.toggleHelp")}><input type="checkbox" role="switch" checked={!!pro} onChange={event => setPro(event.target.checked)} /><span>{t("pro.toggle")}</span></label><div className="sync-state"><i /> {t("workspace.savedHere")}</div>{!simulation && <button type="button" className="button secondary save-wca" onClick={() => setSaving(true)} title={t("workspace.saveWcaHelp")}>{t("workspace.saveWca")}</button>}<LanguageSwitcher compact /><ThemeToggle compact /><span className="user-badge" title={`${userName} · ${t("auth.wcaAccount")}`}>{userName.slice(0, 1).toUpperCase()}</span></div></header>
       <nav className="workspace-tabs" role="tablist" aria-label={t("workspace.sections")}>
         {tabs.map((item, index) => <button key={item.id} role="tab" type="button" aria-selected={tab === item.id} className={[tab === item.id && "active", item.done && "done"].filter(Boolean).join(" ")} disabled={item.disabled} title={item.disabled ? t("workspace.generateFirst") : undefined} onClick={() => changeTab(item.id)}><span className="step-number">{item.done && tab !== item.id ? "✓" : index + 1}</span>{item.label}</button>)}
       </nav>
       <div className="workspace-content">
+        {simulation && <SimulationBar competition={competition} onChange={simulationMoved} onRestart={simulationRestarted} />}
         {remoteNewer && <p className="setup-note refresh-note remote-newer" role="status"><span>{remoteText("sync.remoteNewer", remoteNewer.saved)}</span><button type="button" className="button secondary" onClick={loadRemoteSettings}>{t("sync.loadRemote")}</button><button type="button" className="rule-remove" onClick={() => setRemoteNewer(undefined)} aria-label={t("workspace.dismiss")}>×</button></p>}
         {refreshNote && <p className="setup-note refresh-note" role="status">{refreshNote}<button type="button" className="rule-remove" onClick={() => setRefreshNote(undefined)} aria-label={t("workspace.dismiss")}>×</button></p>}
         {tab === "zone" && <>
           <section className="data-strip" id="summary">
             <div><small>{t("workspace.stats.accepted")}</small><strong>{people.length}</strong></div><div><small>{t("workspace.stats.events")}</small><strong>{competition.events?.length ?? 0}</strong></div><div><small>{t("workspace.stats.rooms")}</small><strong>{roomCount}</strong></div><div><small>{t("workspace.stats.activeRounds")}</small><strong>{activeRounds.length}</strong></div>
           </section>
-          <ResumeFromFile competitionId={competition.id} onRead={resumeFromFile} />
+          {!simulation && <ResumeFromFile competitionId={competition.id} onRead={resumeFromFile} />}
           <section className="setup-panel">
             <div className="setup-heading"><h2>{t("zone.title")} <Hint align="start" text={t("zone.hint")} /></h2></div>
             <div className="setup-grid">

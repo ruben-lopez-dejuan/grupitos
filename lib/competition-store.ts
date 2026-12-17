@@ -1,5 +1,7 @@
 "use client";
 
+import type { SimulationState } from "@/lib/simulation";
+
 export type WcifPerson = {
   /** App-only: identifies PRO volunteers, who have no registrant id. Never in a WCIF. */
   appKey?: string;
@@ -41,6 +43,8 @@ export type WcifParticipationSource =
   | { type: "registrations" }
   | { type: "round"; roundId: string; resultCondition: { type: "ranking" | "percent" | "resultAchieved"; value: number | null; scope?: "single" | "average" } }
   | { type: "linkedRounds"; roundIds: string[]; resultCondition: { type: "ranking" | "percent" | "resultAchieved"; value: number | null; scope?: "single" | "average" } };
+/** A person's result in a round. WCA Live adds the people of a round as it opens, with no attempts yet. */
+export type WcifResult = { personId: number; ranking?: number | null; best?: number; average?: number; attempts?: Array<{ result: number; reconstruction?: string | null }> };
 export type WcifRound = {
   id: string;
   format?: string;
@@ -50,7 +54,7 @@ export type WcifRound = {
   participationRuleset?: { participationSource: WcifParticipationSource } | null;
   /** Dual rounds (WCIF 2): the ids of the linked rounds, the same on both, or null. */
   linkedRounds?: string[] | null;
-  results?: Array<{ personId: number; ranking?: number | null; best?: number; average?: number }>;
+  results?: WcifResult[];
 };
 export type WcifEvent = { id: string; rounds?: WcifRound[] };
 export type WcifExtension = { id: string; specUrl?: string; data?: unknown };
@@ -70,6 +74,8 @@ export type StoredCompetition = {
   /** Competition extensions (Groupifier's config, this app's settings…). */
   extensions?: WcifExtension[];
   importedAt?: string;
+  /** App-only: this is a simulation (lib/simulation.ts), never published. */
+  simulation?: SimulationState;
 };
 
 const DB_NAME = "wca-easy-groups";
@@ -119,4 +125,27 @@ export async function getImportedCompetitionIds(): Promise<string[]> {
   });
   db.close();
   return ids;
+}
+
+/** Simulations saved in this browser, newest first (lib/simulation.ts). */
+export async function getSimulations(): Promise<StoredCompetition[]> {
+  const db = await openDatabase();
+  const all = await new Promise<StoredCompetition[]>((resolve, reject) => {
+    const request = db.transaction(STORE_NAME).objectStore(STORE_NAME).getAll();
+    request.onsuccess = () => resolve(request.result as StoredCompetition[]);
+    request.onerror = () => reject(request.error);
+  });
+  db.close();
+  return all.filter(item => item.simulation).sort((a, b) => b.simulation!.createdAt.localeCompare(a.simulation!.createdAt));
+}
+
+export async function deleteCompetition(id: string) {
+  const db = await openDatabase();
+  await new Promise<void>((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, "readwrite");
+    transaction.objectStore(STORE_NAME).delete(id);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error);
+  });
+  db.close();
 }

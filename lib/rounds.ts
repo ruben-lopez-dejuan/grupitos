@@ -59,7 +59,7 @@ export function isFirstRound(round: { roundNumber: number; fromRegistrations?: b
  * Dual rounds (Regulation 9v): the WCA links rounds 1 and 2 (`linkedRounds`), and both take
  * their competitors from the registrations; the next round advances people from both.
  */
-function entersFromRegistrations(round: WcifRound) {
+export function entersFromRegistrations(round: WcifRound) {
   const eventId = round.id.split("-")[0];
   return parseRoundNumber(round.id) === 1 || round.participationRuleset?.participationSource?.type === "registrations" || !!round.linkedRounds?.includes(`${eventId}-r1`);
 }
@@ -148,12 +148,12 @@ export function compareBySeed(eventId: string) {
   };
 }
 
-function findRound(competition: StoredCompetition, roundId: string) {
+export function findRound(competition: StoredCompetition, roundId: string) {
   for (const event of competition.events ?? []) for (const round of event.rounds ?? []) if (round.id === roundId) return round;
   return undefined;
 }
 
-function sourceOf(round: WcifRound, previousRoundId: string | undefined) {
+export function sourceOf(round: WcifRound, previousRoundId: string | undefined) {
   if (round.participationRuleset?.participationSource) return round.participationRuleset.participationSource;
   return previousRoundId ? { type: "round" as const, roundId: previousRoundId, resultCondition: undefined } : { type: "registrations" as const };
 }

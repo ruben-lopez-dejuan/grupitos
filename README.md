@@ -14,6 +14,7 @@ Importas la competición desde la WCA, la app reparte a los competidores en grup
 - [Cómo se trabaja](#cómo-se-trabaja)
 - [Modo básico](#modo-básico)
 - [Modo PRO](#modo-pro)
+- [Simulaciones](#simulaciones)
 - [Datos y privacidad](#datos-y-privacidad)
 - [Lo que todavía no hace](#lo-que-todavía-no-hace)
 - [Desarrollo](#desarrollo)
@@ -246,6 +247,20 @@ Se activa con el interruptor PRO de la barra superior. Está inspirado en CompSc
   - **tu trabajo:** el archivo lleva también la configuración, los ajustes PRO y la propuesta con tus cambios a mano, en la extensión `wca-easy-groups.Draft`.
 - **Seguir en otro dispositivo:** «Importar WCIF exportado», en el paso Zona o en la lista de competiciones, recupera todo tal como lo dejaste. Funciona aunque la competición aún no esté en ese navegador. Con un WCIF de otra herramienta se cargan sus grupos.
 
+## Simulaciones
+
+Para probar la app en una competición como si se estuviera celebrando, sin tocar nada en la WCA. Se crean en **Competiciones → Simulaciones**:
+
+- **Desde la WCA:** con el ID de cualquier competición. Usa su WCIF público, que no necesita permisos.
+- **Desde un archivo:** un WCIF privado, o uno exportado desde la app, que trae además sus ajustes.
+
+Una simulación es una copia guardada solo en tu navegador, en `/simulation/…`, que nunca se publica en la WCA. Empieza sin resultados, grupos ni tareas: generas las primeras rondas como siempre y, en la barra de la simulación, haces avanzar la competición:
+
+- **Avanzar el reloj** hasta el final de la siguiente ronda, o hasta cualquier momento del horario. Las rondas que han terminado muestran sus resultados.
+- **Terminar una ronda** a mano, sin mirar la hora.
+
+Al terminar una ronda, la siguiente se abre con quien pasó, como en WCA Live, y la generas en Grupos con «Generar rondas nuevas». Los resultados son los reales si la competición ya se celebró; si no, se inventan a partir de los récords personales de cada persona, con algo de variación y algún DNF, siempre iguales para la misma simulación. «Reiniciar» vuelve al principio.
+
 ## Datos y privacidad
 
 - **Lectura:** de la WCA se lee el WCIF de la competición, a través de la versión 2 de la API.
@@ -254,6 +269,7 @@ Se activa con el interruptor PRO de la barra superior. Está inspirado en CompSc
   - en el servidor solo se apunta qué competiciones usan la app: su ID, nombre y fechas, cuántas veces se ha abierto y publicado su WCIF y cuándo. Nunca quién. Solo lo ve el autor de la app (WCA ID fijo en `lib/usage.ts`) en `/admin/uso`, y solo si el almacén está configurado (`lib/usage.ts`);
   - el token OAuth queda en la sesión cifrada del servidor.
 - **Escritura:** solo se escribe en la WCA al publicar, después de enseñar los cambios y pedir confirmación. Los ajustes de la app van en el WCIF público de la competición: no pongas datos privados en las notas.
+- **Simulaciones:** se guardan solo en tu navegador (IndexedDB) y nunca se envían a la WCA ni al servidor. Desde la WCA usan el WCIF público.
 - **El archivo exportado** lleva datos personales (los del WCIF privado y tu propuesta). Guárdalo como guardarías el WCIF.
 - **Google Sheets:** las hojas se leen desde el servidor solo cuando lo pides, y solo las que hayas compartido por enlace o con la cuenta de servicio. Una hoja compartida por enlace la puede ver cualquiera que tenga el enlace: vuelve a restringirla al terminar.
 
