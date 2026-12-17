@@ -38,7 +38,7 @@ Preferencias firmes del usuario:
 
 ## 3. Stack y convenciones
 
-- Next.js `16.4.2` con App Router. `params` y `searchParams` son Promises, y `cookies()` y `headers()` son async. También React 19, TypeScript 5.6 y NextAuth 4.
+- Next.js `16.4.6` con App Router (desde la tanda 52, por avisos de seguridad). `params` y `searchParams` son Promises, y `cookies()` y `headers()` son async. También React 19, TypeScript 5.6 y NextAuth 4. Vite va fijado a `8.3.8` en `overrides` de `package.json`: las versiones con rolldown 1.5 traen un binario nativo que el Control de aplicaciones de Windows de este equipo bloquea, y vitest no arranca.
 - Los datos no salen del navegador:
   - El WCIF importado se guarda en IndexedDB (`lib/competition-store.ts`).
   - El borrador se guarda en `localStorage` con la clave `wca-easy-groups:draft:{id}` (`lib/draft.ts`, versión 3).
@@ -67,7 +67,7 @@ Preferencias firmes del usuario:
 
 ## 4. Estado actual
 
-Último trabajo: registro de qué competiciones usan la app, en `/admin/uso` (tanda 51); la plantilla del Nacional pone Araba, Bizkaia y Gipuzkoa en el Pabellón y reparte en ellos sus rondas, sin tareas para el Pabellón; reloj y 7x7 r1 solo en Bizkaia y Gipuzkoa (tanda 50); botón «Guardar en la WCA» en todas las pantallas y selección «Recién generadas» al imprimir (tanda 49); jueces de rondas siguientes entre los clasificados (tanda 48) y resumen de grupos y hojas de tareas (tanda 47); antes, plantilla del Nacional al día con los scripts del 03/11/2026 y las decisiones de la organización (6.7, tandas 45 y 46). Las fases 1, 2 y 3 del modo PRO están hechas, la 4 casi y la 6 en buena parte (secciones 6 y 7). El historial por tandas, con lo hecho sin aprobación expresa del usuario, está en [`docs/INFORME_2026-10-23.md`](docs/INFORME_2026-10-23.md); la última es la 51.
+Último trabajo: Next.js 16.4.6 y Vite 8.3.8 por avisos de seguridad (tanda 52); registro de qué competiciones usan la app, en `/admin/uso` (tanda 51); la plantilla del Nacional pone Araba, Bizkaia y Gipuzkoa en el Pabellón y reparte en ellos sus rondas, sin tareas para el Pabellón; reloj y 7x7 r1 solo en Bizkaia y Gipuzkoa (tanda 50); botón «Guardar en la WCA» en todas las pantallas y selección «Recién generadas» al imprimir (tanda 49); jueces de rondas siguientes entre los clasificados (tanda 48) y resumen de grupos y hojas de tareas (tanda 47); antes, plantilla del Nacional al día con los scripts del 03/11/2026 y las decisiones de la organización (6.7, tandas 45 y 46). Las fases 1, 2 y 3 del modo PRO están hechas, la 4 casi y la 6 en buena parte (secciones 6 y 7). El historial por tandas, con lo hecho sin aprobación expresa del usuario, está en [`docs/INFORME_2026-10-23.md`](docs/INFORME_2026-10-23.md); la última es la 52.
 
 ### 4.1. Flujo y pestañas (`components/group-workspace.tsx`)
 
