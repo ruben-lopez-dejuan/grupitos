@@ -29,7 +29,7 @@ Preferencias firmes del usuario:
 
 ## 2. Infraestructura y configuración
 
-- Variables de entorno: `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET` y `WCA_BASE_URL` (ver `.env.example`). Opcionales: `KV_REST_API_URL` y `KV_REST_API_TOKEN` (Redis de Upstash para el registro de uso). `/admin/uso` solo lo ve el WCA ID fijo en `lib/usage.ts` (`USAGE_ADMIN_WCA_ID`), a petición del usuario. Están en `.env.local`, que Git ignora, y en Vercel para producción. **Nunca mostrar ni commitear sus valores.**
+- Variables de entorno: `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET` y `WCA_BASE_URL` (ver `.env.example`). Opcionales: `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (Redis de Upstash para el registro de uso: base `grupitos-uso`, plan Free, Londres, creada en upstash.com y no desde Vercel). `/admin/uso` solo lo ve el WCA ID fijo en `lib/usage.ts` (`USAGE_ADMIN_WCA_ID`), a petición del usuario. Están en `.env.local`, que Git ignora, y en Vercel para producción. **Nunca mostrar ni commitear sus valores.**
 - OAuth de la WCA: scopes `public manage_competitions` y callback `/api/auth/callback/wca`, en local y en producción.
 - Pendiente por parte del usuario:
   - Aviso de Safe Browsing en `lopezruben.com`: cerrar el registro DNS que apuntaba a GitHub Pages en IONOS y pedir revisión en Search Console.

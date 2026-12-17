@@ -281,7 +281,7 @@ npm run dev
 | `NEXTAUTH_URL` | URL de la app, por ejemplo `http://localhost:3000`. |
 | `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET` | Aplicación OAuth de la WCA. |
 | `WCA_BASE_URL` | `https://www.worldcubeassociation.org`, o la de staging. |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Opcional: Redis de Upstash (integración del Marketplace de Vercel) para apuntar qué competiciones usan la app. Sin ellas no se apunta nada. También vale `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN`. |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Opcional: Redis de Upstash para apuntar qué competiciones usan la app. Sin ellas no se apunta nada. También valen `KV_REST_API_URL` y `KV_REST_API_TOKEN`, los nombres que pone la integración del Marketplace de Vercel. |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Opcional: leer en el modo PRO hojas de Google no compartidas por enlace. Ver [`docs/GOOGLE_SHEETS.md`](docs/GOOGLE_SHEETS.md). |
 
 Para la aplicación OAuth de la WCA:
